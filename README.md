@@ -66,7 +66,7 @@ Original command notes, sorted by what the tool is for.
 | Wireless | [Aircrack-ng](security/wireless/aircrack-ng.md), [Wifite](security/wireless/wifite.md), [Fluxion](security/wireless/fluxion.md) |
 | Passwords | [KeePassXC](security/passwords/keepassxc.md), [pwgen](security/passwords/pwgen.md), [John the Ripper](security/passwords/john-the-ripper.md), [Hydra](security/passwords/hydra.md) |
 | Frameworks | [Metasploit](security/frameworks/metasploit.md) |
-| OSINT | [Sherlock](security/osint/sherlock.md) |
+| OSINT | [Sherlock](security/osint/sherlock.md), [theHarvester](security/osint/theharvester.md) |
 | Social engineering | [Seeker](security/social-engineering/seeker.md), [Storm-Breaker](security/social-engineering/storm-breaker.md) |
 | Privacy | [Tor](security/privacy/tor.md), [dnscrypt-proxy](security/privacy/dnscrypt-proxy.md), [WireGuard](security/privacy/wireguard.md), [uBlock Origin](security/privacy/ublock-origin.md), [BleachBit](security/privacy/bleachbit.md), [mat2](security/privacy/mat2.md), [exiftool](security/privacy/exiftool.md), [age](security/privacy/age.md), [GnuPG](security/privacy/gpg.md) |
 | Steganography | [steghide](security/steganography/steghide.md) |
