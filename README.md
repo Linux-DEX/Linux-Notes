@@ -24,7 +24,20 @@ Arch-focused notes. Linux administration is under `linux/`. Tool notes are under
 | [certbot](linux/certbot.md) | Let's Encrypt certificate and renewal |
 | [Firewall](linux/firewall.md) | nftables, ufw |
 | [Networking](linux/networking.md) | NetworkManager, Bluetooth, address, DNS |
+| [ip](linux/ip.md) | addresses, links, routes, neighbour cache |
+| [ss](linux/ss.md) | listening and established sockets |
+| [netstat](linux/netstat.md) | legacy sockets view; prefer ss |
+| [ping](linux/ping.md) | ICMP reachability |
+| [dig](linux/dig.md) | DNS lookup |
+| [tracepath](linux/tracepath.md) | hop path to a host |
+| [curl](linux/curl.md) | fetch a URL |
+| [wget](linux/wget.md) | download a file to disk |
+| [iw](linux/iw.md) | wireless link state |
+| [resolvectl](linux/resolvectl.md) | systemd-resolved DNS status |
+| [hostnamectl](linux/hostnamectl.md) | show and set hostname |
 | [ethtool](linux/ethtool.md) | link speed and driver for an interface |
+| [speedtest](linux/speedtest.md) | internet download and upload speed |
+| [wavemon](linux/wavemon.md) | live wireless signal monitor |
 | [Display](linux/display.md) | X11, Wayland, xrandr |
 | [Commands](linux/commands.md) | Command reference |
 | [Vim](linux/vim.md) | Vim and Neovim keys |
