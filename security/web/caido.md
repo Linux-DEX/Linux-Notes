@@ -1,50 +1,109 @@
 # Introduction
 
-+ Caido is a modern, Rust-based web security testing toolkit — a lighter alternative to Burp Suite.
-+ It offers the same core workflow: intercepting proxy, request history, replay of individual requests, and automated workflows.
-+ Uses HTTPQL, a query language to filter requests fast (e.g. `body:@/password/i`).
-+ Ships as a browser-driven GUI plus a standalone `caido-cli` for local project management.
++ Caido is a web security testing proxy. It is written in Rust. It is a lighter alternative to Burp Suite.
++ Caido sits between the browser and the target. It records each request and each response in the project history.
++ The main tools are Intercept, HTTP History, Replay, Automate (fuzzing), and Workflows (automation).
++ You filter the traffic with HTTPQL. HTTPQL is a query language with a syntax that is near to SQL.
++ Caido runs as a desktop application or as a headless CLI (`caido-cli`) on a server.
+
+# How it works
+
+```
+ Browser                 Caido                     Target
++---------+   HTTP(S)   +-------------------+     +---------+
+| client  |<----------->| proxy  :8080      |<--->| server  |
++---------+             | history + HTTPQL  |     +---------+
+                        | Replay / Automate |
+                        +-------------------+
+                                  |
+                                  v
+                          project database
+```
+
++ The browser sends each request to the Caido proxy. Caido sends the request to the target and returns the response. Caido stores both in the project.
++ For HTTPS, the browser must trust the Caido CA certificate. Without the certificate, the browser shows a TLS error.
++ A request is in scope when the host matches the scope rules. Set the scope first, or the history fills with noise.
 
 # Commands
 
-1. **Launch the Caido GUI:**
+1. **Start the desktop application:**
 ```bash
 $ caido
 ```
-+ On first run it opens a local web interface (default at `http://localhost:8080`); follow the wizard to create/open a project.
++ The UI opens at `http://127.0.0.1:8080` by default. The first start asks you to log in and to create a project.
 
-2. **Download and install the CLI (Linux):**
+2. **Start the headless CLI on a server:**
 ```bash
-$ mkdir ~/.caido-cli && cd ~/.caido-cli && (curl -sSf https://caido.cdn.dnscrypt.io/caido-cli/v0/download -o caido && chmod +x caido)
+$ caido-cli -l 127.0.0.1:8080 --no-open
+```
++ `--no-open` stops the automatic browser start. Use `--data-path /srv/caido` to keep the project data on a persistent disk.
+
+3. **Change the proxy and the UI port:**
+```bash
+$ caido --proxy-listen 127.0.0.1:9090 --ui-listen 127.0.0.1:8000
 ```
 
-3. **Run the interactive CLI (REPL):**
-```bash
-$ caido-cli
-```
-+ Then use commands like `projects list`, `projects start <id>` inside the REPL.
+4. **Get the CA certificate:**
++ Open **Settings -> Network -> CA Certificate -> Download**. Install the certificate in the browser trust store, or use a separate browser profile for testing.
 
-4. **Serve an automation capture (headless project run):**
-```bash
-$ caido-cli --token <API_TOKEN> --project-id <UUID> --listen-port 8081
+5. **Set the scope:**
++ Open **Settings -> Scope**. Add the target host and the related domains.
+
+6. **Filter the history with HTTPQL:**
+```text
+req.host.eq:"example.com"
+req.method.eq:"POST" AND resp.code.eq:200
+resp.code.gte:400 AND resp.code.lt:500
+req.path.regex:"/(login|auth|signin)/"
+req.host.cont:"api" OR req.path.cont:"/api/"
+req.path.ncont:"/static"
 ```
 
-5. **Use HTTPQL in the GUI search bar** to filter history, e.g.:
-```bash
-$ # HTTPQL examples typed in the search box
+7. **Send a request to Replay:**
++ Right-click the request, then select **Send to Replay**. Change the request and click **Send**. Use **Diff** to compare two responses.
+
+8. **Fuzz a parameter in Automate:**
++ Right-click the request, then select **Send to Automate**. Add a payload position, select a wordlist, and start the run.
++ Use **Match & Replace** to add a header or a cookie to each request in a session.
+
+## HTTPQL
+
 ```
-+ `host:eq(example.com)` — only that host; `body:@/password/i` — body contains "password" (case-insensitive); `resp.code:eq(500)` — error responses only.
+req . host . eq : "example.com"
+ |      |     |        |
+ |      |     |        +- value (quote a string, do not quote a number)
+ |      |     +---------- operator
+ |      +---------------- field
+ +----------------------- namespace: req, resp, row, preset, source
+```
+
++ The namespaces are `req` (requests), `resp` (responses), `row` (the table row number), `preset` (a saved filter), and `source` (the Caido feature).
++ Operators for strings: `eq`, `ne`, `cont`, `ncont`, `like`, `nlike`, `regex`, `nregex`.
++ Operators for numbers and dates: `eq`, `ne`, `gt`, `gte`, `lt`, `lte`.
++ There is no `NOT` keyword. Use the negative operator, for example `req.path.ncont:"/static"`.
++ Combine clauses with `AND`, `OR`, and parentheses. A quoted string alone searches the raw request and response: `"password"`.
++ More examples:
+  - `req.host.eq:"example.com" AND req.path.cont:"/admin"`
+  - `resp.code.eq:200 AND resp.len.gt:100000`
+  - `req.created_at.gt:"2026-01-01T00:00:00Z"`
+  - `preset:"My filter"`
 
 ## Options
 
-+ `--token` — API token from the GUI settings, authenticates CLI to a running instance.
-+ `--listen-port` — custom port for the proxy/listener.
-+ Replay tab: resend, edit, and diff responses; Automate tab: replace Intruder-style with workflows/fuzzing.
++ `-l, --listen <addr:port>` — the UI and proxy address.
++ `--proxy-listen` / `--ui-listen` — separate addresses for the proxy and the UI.
++ `--no-open` — do not open a browser tab.
++ `--data-path` — the directory for the projects.
++ `--allow-guests` — permit a login without an account (team use only).
++ `--invisible` — the proxy does not change the traffic headers.
++ `--debug` — write debug logs.
 
 ## Notes
 
-+ First run requires a free account created at caido.io for the GUI download; CLI binaries are provided per-OS.
-+ Change the UI port and theme in **Settings -> Network**; import Burp export if migrating.
-+ The CA certificate is under **Settings -> Proxy -> CA Certificate** — macOS/Linux plus browser install needed for HTTPS.
-+ Kali: `apt install caido` (recent Kali repos carry it; otherwise download from caido.io).
-+ Arch: `yay -S caido` (community/AUR build) and `yay -S caido-cli` for the CLI.
++ Get the archive from `caido.io/download`. A free account is necessary for the desktop build.
++ Kali: `apt install caido` if your image includes the package; otherwise use the archive. Arch: `yay -S caido`.
++ The proxy sees plaintext only when the client trusts the CA certificate. An application with certificate pinning ignores the proxy.
++ Do not put the proxy on `0.0.0.0` on an untrusted network. Other hosts can then use your session.
++ A large project makes the UI slow. Use one project for each engagement.
++ HTTPQL syntax changed between versions. The old form `host:eq(example.com)` is not valid in current versions. Use `req.host.eq:"example.com"`.
++ Use the **Developer** page to make a personal access token for headless scripts. Keep the token in an environment variable (`CAIDO_PAT`), not in a file.
